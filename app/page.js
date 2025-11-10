@@ -1,65 +1,197 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from 'react';
+import { Table, Button, Modal, Form, Input, InputNumber, message, Popconfirm } from 'antd';
+
+export default function StudentsPage() {
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingStudent, setEditingStudent] = useState(null);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [addLoading, setAddLoading] = useState(false);
+  const [editLoading, setEditLoading] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [form] = Form.useForm();
+
+  const fetchStudents = async () => {
+    setLoading(true);
+    const res = await fetch('/api/students');
+    const data = await res.json();
+    setStudents(data);
+    setLoading(false);
+  };
+
+  const handleAddStudent = async values => {
+    setAddLoading(true);
+    try {
+      const res = await fetch('/api/students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      });
+      if (res.ok) {
+        const newStudent = await res.json();
+        setStudents(prev => [...prev, newStudent]);
+        alert('Student added successfully!');
+        form.resetFields();
+        setModalOpen(false);
+      } else {
+        message.error('Failed to add student.');
+      }
+    } catch (error) {
+      message.error('An error occurred while adding the student.');
+    } finally {
+      setAddLoading(false);
+    }
+  };
+
+  const handleEditStudent = async values => {
+    setEditLoading(true);
+    try {
+      const res = await fetch(`/api/students/${editingStudent.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      });
+      if (res.ok) {
+        const updatedStudent = await res.json();
+        setStudents(prev => prev.map(s => s.id === editingStudent.id ? updatedStudent : s));
+        alert('Student updated successfully!');
+        form.resetFields();
+        setEditModalOpen(false);
+        setEditingStudent(null);
+      } else {
+        message.error('Failed to update student.');
+      }
+    } catch (error) {
+      message.error('An error occurred while updating the student.');
+    } finally {
+      setEditLoading(false);
+    }
+  };
+
+  const handleDeleteStudent = async id => {
+    setDeleteLoading(true);
+    try {
+      const res = await fetch(`/api/students/${id}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        setStudents(prev => prev.filter(s => s.id !== id));
+        alert('Student deleted successfully!');
+      } else {
+        message.error('Failed to delete student.');
+      }
+    } catch (error) {
+      message.error('An error occurred while deleting the student.');
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchStudents();
+  }, []);
+
+  const filteredStudents = students.filter(student =>
+    student.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <>
+      <Input
+        placeholder="Search by name"
+        value={searchTerm}
+        onChange={e => setSearchTerm(e.target.value)}
+        style={{ marginBottom: 16, width: 300 }}
+      />
+      <Button type="primary" onClick={() => setModalOpen(true)} style={{ marginBottom: 16, marginLeft: 16 }}>
+        Add New Student
+      </Button>
+      <Table
+        dataSource={filteredStudents}
+        rowKey="id"
+        loading={loading}
+        columns={[
+          { title: 'ID', dataIndex: 'id' },
+          { title: 'Name', dataIndex: 'name' },
+          { title: 'Age', dataIndex: 'age' },
+          {
+            title: 'Actions',
+            render: (text, record) => (
+              <>
+                <Button
+                  type="link"
+                  onClick={() => {
+                    setEditingStudent(record);
+                    form.setFieldsValue(record);
+                    setEditModalOpen(true);
+                  }}
+                  style={{ marginRight: 8 }}
+                >
+                  Edit
+                </Button>
+                <Popconfirm
+                  title="Are you sure to delete this student?"
+                  onConfirm={() => handleDeleteStudent(record.id)}
+                  okText="Yes"
+                  cancelText="No"
+                >
+                  <Button type="link" danger loading={deleteLoading}>
+                    Delete
+                  </Button>
+                </Popconfirm>
+              </>
+            ),
+          },
+        ]}
+      />
+      <Modal
+        title="Add New Student"
+        open={modalOpen}
+        onCancel={() => setModalOpen(false)}
+        footer={null}
+      >
+        <Form form={form} layout="vertical" onFinish={handleAddStudent}>
+          <Form.Item name="name" label="Name" rules={[{ required: true }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="age" label="Age" rules={[{ required: true }]}>
+            <InputNumber min={1} style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item>
+            <Button type="primary" htmlType="submit" loading={addLoading}>
+              Submit
+            </Button>
+          </Form.Item>
+        </Form>
+      </Modal>
+      <Modal
+        title="Edit Student"
+        open={editModalOpen}
+        onCancel={() => {
+          setEditModalOpen(false);
+          setEditingStudent(null);
+          form.resetFields();
+        }}
+        footer={null}
+      >
+        <Form form={form} layout="vertical" onFinish={handleEditStudent}>
+          <Form.Item name="name" label="Name" rules={[{ required: true }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="age" label="Age" rules={[{ required: true }]}>
+            <InputNumber min={1} style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item>
+            <Button type="primary" htmlType="submit" loading={editLoading}>
+              Update
+            </Button>
+          </Form.Item>
+        </Form>
+      </Modal>
+    </>
   );
 }
