@@ -1,19 +1,28 @@
-import { loadStudents, saveStudents } from './data';
+const API_URL = 'https://course.summitglobal.id/students';
 
 export async function GET() {
-  const students = loadStudents().filter(s => !s.deleted);
-  return Response.json(students);
+  try {
+    const res = await fetch(API_URL);
+    if (!res.ok) throw new Error('Failed to fetch students');
+    const data = await res.json();
+    return Response.json(data.body.data, { status: 200 });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
 }
 
 export async function POST(req) {
-  const students = loadStudents();
-  const body = await req.json();
-  const newStudent = {
-    id: students.length ? students[students.length - 1].id + 1 : 1,
-    name: body.name,
-    age: parseInt(body.age),
-  };
-  students.push(newStudent);
-  saveStudents(students);
-  return Response.json(newStudent, { status: 201 });
+  try {
+    const body = await req.json();
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error('Failed to add student');
+    const data = await res.json();
+    return Response.json(data.body.data, { status: 200 });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
 }

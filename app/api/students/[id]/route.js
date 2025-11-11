@@ -1,26 +1,32 @@
-import { loadStudents, saveStudents } from '../data';
+const API_URL = 'https://course.summitglobal.id/students';
 
 export async function PUT(req, { params }) {
   const { id } = await params;
-  const studentId = parseInt(id);
-  const students = loadStudents();
-  const index = students.findIndex(s => s.id === studentId);
-  if (index === -1) return Response.json({ error: 'Not found' }, { status: 404 });
-
-  const body = await req.json();
-  students[index] = { id: studentId, name: body.name, age: parseInt(body.age) };
-  saveStudents(students);
-  return Response.json(students[index]);
+  try {
+    const body = await req.json();
+    const res = await fetch(`${API_URL}/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error('Failed to update student');
+    const data = await res.json();
+    return Response.json(data.body.data, { status: 200 });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
 }
 
 export async function DELETE(_, { params }) {
   const { id } = await params;
-  const studentId = parseInt(id);
-  const students = loadStudents();
-  const index = students.findIndex(s => s.id === studentId);
-  if (index === -1) return Response.json({ error: 'Not found' }, { status: 404 });
-
-  students[index].deleted = true;
-  saveStudents(students);
-  return Response.json(students[index]);
+  try {
+    const res = await fetch(`${API_URL}/${id}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) throw new Error('Failed to delete student');
+    const data = await res.json();
+    return Response.json(data.body, { status: 200 });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
 }

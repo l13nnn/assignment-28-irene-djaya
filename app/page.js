@@ -96,7 +96,7 @@ export default function StudentsPage() {
   }, []);
 
   const filteredStudents = students.filter(student =>
-    student.name.toLowerCase().includes(searchTerm.toLowerCase())
+    student && student.name && student.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -116,8 +116,9 @@ export default function StudentsPage() {
         loading={loading}
         columns={[
           { title: 'ID', dataIndex: 'id' },
+          { title: 'NIS', dataIndex: 'nis' },
           { title: 'Name', dataIndex: 'name' },
-          { title: 'Age', dataIndex: 'age' },
+          { title: 'Major', dataIndex: 'major' },
           {
             title: 'Actions',
             render: (text, record) => (
@@ -158,8 +159,11 @@ export default function StudentsPage() {
           <Form.Item name="name" label="Name" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
-          <Form.Item name="age" label="Age" rules={[{ required: true }]}>
+          <Form.Item name="nis" label="NIS" rules={[{ required: true }]}>
             <InputNumber min={1} style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="major" label="Major" rules={[{ required: true }]}>
+            <Input />
           </Form.Item>
           <Form.Item>
             <Button type="primary" htmlType="submit" loading={addLoading}>
@@ -182,8 +186,11 @@ export default function StudentsPage() {
           <Form.Item name="name" label="Name" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
-          <Form.Item name="age" label="Age" rules={[{ required: true }]}>
+          <Form.Item name="nis" label="NIS" rules={[{ required: true }]}>
             <InputNumber min={1} style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="major" label="Major" rules={[{ required: true }]}>
+            <Input />
           </Form.Item>
           <Form.Item>
             <Button type="primary" htmlType="submit" loading={editLoading}>
